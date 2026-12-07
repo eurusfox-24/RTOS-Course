@@ -1,56 +1,48 @@
 # Lecture 3 Lab 2
 
-## Hardware and software
+## Setup and task design
 
-The sketch compiled and uploaded to an ESP32-S3-DevKitC-1 v1.1 with the onboard RGB LED on GPIO 38. The test used Arduino IDE 2.3.10, Espressif ESP32 core 3.3.12, ESP32S3 Dev Module on COM9, and Serial Monitor at 115200 baud with New Line selected.
+The [sketch](TaskControlAssignment/TaskControlAssignment.ino) ran on an ESP32-S3-DevKitC-1 v1.1 with the RGB LED on GPIO 38. The test used Arduino IDE 2.3.10, ESP32 core 3.3.12, and Serial Monitor at 115200 baud with New Line.
 
-## Task design and handles
-
-| Task | Core | Priority | Work |
+| Task | Core | Priority | Job |
 | --- | --- | --- | --- |
-| Serial | 1 | 2 | Reads commands, updates the shared blink interval, and controls the LED task. |
-| RGB LED | 1 | 1 | Toggles the RGB LED and waits for the selected interval after each change. |
+| Serial | 1 | 2 | Reads commands, sets the blink interval, and controls the LED task. |
+| RGB LED | 1 | 1 | Changes the LED state and waits for the selected interval. |
 
-Both handles are stored by passing their addresses to `xTaskCreatePinnedToCore()`. The Serial task uses `ledTaskHandle` with `vTaskSuspend()` and `vTaskResume()`. The default interval is 500 ms for each ON and OFF phase. The Serial task accepts only 250, 500, and 1000 ms as interval values. The shared interval is atomic. A mutex lets the Serial task suspend the LED task between LED writes.
+`xTaskCreatePinnedToCore()` stores the two handles. The Serial task passes `ledTaskHandle` to `vTaskSuspend()` and `vTaskResume()`. The interval is atomic. It starts at 500 ms for each ON and OFF phase and accepts 250, 500, or 1000 ms. A mutex lets the Serial task suspend the LED task between LED writes.
 
-## Predictions and observations
+## Predictions and results
 
-| Situation | Prediction before testing | Actual observation | Match? |
+| Test | Prediction before testing | Observation | Match? |
 | --- | --- | --- | --- |
-| Normal | The LED keeps blinking while the Serial task waits for input. A valid interval changes the blink speed, and invalid input leaves it at the last accepted value. | At 500 ms, the edge count rose by two per second with no commands sent. Serial accepted 500 and 1000, then rejected 123. At 1000 ms, the trace alternated ON and OFF each second. | Yes. LED activity continued during idle Serial input, and only valid values changed the interval. |
-| Suspended | The LED stops changing and holds its current state. The Serial task can still accept a new interval. | The board reported `Suspended` at edge 107 with the output held ON. Serial accepted 250 ms and answered a second `suspend` command while the LED task was still suspended. | Yes. Only the LED task stopped executing. |
-| Resumed | The LED starts toggling again and uses the latest accepted interval, including one entered while suspended. | The board reported `Ready` and selected 250 ms. Subsequent samples at 110014 and 111014 ms showed edges 110 and 114. | Yes. The edge count advanced four times in one second, consistent with the new 250 ms interval. |
+| Normal | The LED keeps blinking without input. Only valid values change the speed. | At 500 ms the edge count rose twice a second. Serial accepted 500 and 1000 and rejected 123. At 1000 ms the LED state changed each second. | Yes. The LED ran while Serial waited. |
+| Suspended | The LED holds its last state. Serial still accepts a new interval. | The LED held ON at edge 107. Serial accepted 250 and replied to a second `suspend` command. | Yes. Serial still worked. |
+| Resumed | The LED starts toggling at the latest interval. | Serial reported Ready. At 110,014 and 111,014 ms the edge counts were 110 and 114. | Yes. Four changes in a second match 250 ms per change. |
 
-## Suspend and resume test
+## Serial Monitor
 
-The Serial Monitor traces show the commanded LED state and the cumulative number of transitions. Each activity report samples the LED once a second, so consecutive samples can show the same ON or OFF state when an even number of transitions occurred between them.
+The trace reports the LED state and edge count once a second.
 
-### Running
+![Normal operation with the 1000 ms interval](images/running.png)
 
-![Serial Monitor showing alternating ON and OFF states at 1000 ms](images/running.png)
+![LED held ON while Serial accepts 250 ms](images/suspended.png)
 
-### Suspended
-
-![Serial Monitor showing edge 107 held ON and a 250 ms command accepted during suspension](images/suspended.png)
-
-### Resumed
-
-![Serial Monitor showing the LED task Ready and the edge count advancing at 250 ms](images/resumed.png)
+![LED task back to Ready and toggling at 250 ms](images/resumed.png)
 
 ## Task states
 
-| Situation | Serial task | RGB LED task |
+| Test | Serial task | RGB LED task |
 | --- | --- | --- |
-| Normal | Running when it checks or handles input. Blocked during its 20 ms delay, then Ready when the delay expires. | Running during an LED write. Blocked during the blink delay, then Ready until scheduled again. |
-| Suspended | Running when it handles `suspend` or later commands, and Blocked during its normal delay. | Suspended after `vTaskSuspend()`. The previous ON or OFF value stays on the output until the task can write again. |
-| Resumed | Running when it calls `vTaskResume()` and reports the result. It usually then enters its normal delay. | Ready immediately after resume in the trace. It becomes Running when the scheduler selects it, then Blocked again during the blink delay. |
+| Normal | Running when checking or handling input. Blocked during its 20 ms delay and Ready when that delay ends. | Running during writes and Blocked during the blink delay. Ready when the blink delay ends. |
+| Suspended | Keeps handling commands and taking its usual delay. | Suspended after `vTaskSuspend()`. The output holds its last state. |
+| Resumed | Running while it calls `vTaskResume()` and reports the result. | Ready after the call. It becomes Running when it gets CPU time, then Blocked again during the blink delay. |
 
 ## Reflection
 
-A task function contains the instructions for a task. FreeRTOS creates a task instance from that function, and the handle identifies that particular instance. In this sketch the Serial task uses the LED handle to control just the RGB LED task. Both tasks are pinned to core 1, so only one of them executes on that core at a time.
+The task function contains the code. A task instance is what FreeRTOS creates to run that code. Its handle is how the Serial task finds that specific instance when it needs to pause or resume it. Both tasks use the same core and take turns running.
 
-In the normal test the LED edge count kept increasing while the Serial task waited for input. The LED task spends most of its time Blocked in its timed delay and runs briefly to change the output. After `suspend`, the trace reported edge 107 with the LED held ON. The LED task entered the Suspended state, so the scheduler skipped it even after enough time had passed for another blink. The Serial task could still accept 250 ms because it has its own execution and updates the shared interval.
+At the start, the LED kept blinking even when there were no Serial commands. The LED task spent most of its time Blocked in its delay, then ran briefly to change the output. After `suspend`, the edge counter stayed at 107 and the LED held ON. The LED task was Suspended and needed a resume command to run again. The Serial task was still able to accept 250 ms and save it in the shared interval.
 
-Sending `resume` moved the LED task to Ready. The higher-priority Serial task printed that state before the LED task ran again. The next two samples advanced from edge 110 to 114 in a second, showing the updated blink rate.
+When Serial called `vTaskResume()`, the LED task became Ready. Serial printed the state first because it had higher priority. The edge count then went from 110 to 114 in a second, which matched the new 250 ms interval.
 
-[Espressif FreeRTOS task API](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/system/freertos_idf.html)
+[Espressif FreeRTOS API](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/system/freertos_idf.html)

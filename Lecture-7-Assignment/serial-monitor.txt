@@ -1,0 +1,63 @@
+Semaphore buffer challenge | consumer delay 400 ms
+Consumer 0 read 0 (total=1)
+Consumer 1 read 1 (total=2)
+Consumer 0 read 2 (total=3)
+Producer 2 waited 299 ms at emptySlots
+Consumer 1 read 3 (total=4)
+Producer 3 waited 300 ms at emptySlots
+Consumer 0 read 4 (total=5)
+Producer 4 waited 699 ms at emptySlots
+Consumer 1 read 0 (total=6)
+Producer 0 waited 601 ms at emptySlots
+Consumer 0 read 1 (total=7)
+Producer 1 waited 1000 ms at emptySlots
+Consumer 1 read 2 (total=8)
+Producer 2 waited 701 ms at emptySlots
+Consumer 0 read 3 (total=9)
+Producer 3 waited 1099 ms at emptySlots
+Consumer 1 read 4 (total=10)
+Producer 4 waited 701 ms at emptySlots
+Consumer 0 read 0 (total=11)
+Consumer 1 read 1 (total=12)
+Consumer 0 read 2 (total=13)
+Consumer 1 read 3 (total=14)
+Consumer 0 read 4 (total=15)
+TOTAL=15 expected=15 invalid=0
+Value 0: count=3 expected=3
+Value 1: count=3 expected=3
+Value 2: count=3 expected=3
+Value 3: count=3 expected=3
+Value 4: count=3 expected=3
+PASS: total and all frequencies correct
+
+Semaphore buffer challenge | consumer delay 1000 ms
+Consumer 0 read 0 (total=1)
+Consumer 1 read 1 (total=2)
+Consumer 0 read 2 (total=3)
+Producer 2 waited 899 ms at emptySlots
+Consumer 1 read 3 (total=4)
+Producer 3 waited 901 ms at emptySlots
+Consumer 0 read 4 (total=5)
+Producer 4 waited 1900 ms at emptySlots
+Consumer 1 read 0 (total=6)
+Producer 0 waited 1802 ms at emptySlots
+Consumer 0 read 1 (total=7)
+Producer 1 waited 2800 ms at emptySlots
+Consumer 1 read 2 (total=8)
+Producer 2 waited 1902 ms at emptySlots
+Consumer 0 read 3 (total=9)
+Producer 3 waited 2899 ms at emptySlots
+Consumer 1 read 4 (total=10)
+Producer 4 waited 1902 ms at emptySlots
+Consumer 0 read 0 (total=11)
+Consumer 1 read 1 (total=12)
+Consumer 0 read 2 (total=13)
+Consumer 1 read 3 (total=14)
+Consumer 0 read 4 (total=15)
+TOTAL=15 expected=15 invalid=0
+Value 0: count=3 expected=3
+Value 1: count=3 expected=3
+Value 2: count=3 expected=3
+Value 3: count=3 expected=3
+Value 4: count=3 expected=3
+PASS: total and all frequencies correct
