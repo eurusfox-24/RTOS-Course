@@ -1,4 +1,4 @@
-# ESP32-S3 RGB LED and FreeRTOS Lab
+# Lecture 1 Lab 1
 
 This lab uses the onboard addressable RGB LED on the ESP32-S3-DevKitC-1 v1.1. The LED data line is GPIO 38. The final sketch starts with the personal pattern from Task D.
 
@@ -7,7 +7,7 @@ This lab uses the onboard addressable RGB LED on the ESP32-S3-DevKitC-1 v1.1. Th
 1. In Arduino IDE 2.x, add the [Espressif Boards Manager URL](https://dl.espressif.com/dl/package_esp32_index.json) under **File → Preferences** and install **esp32 by Espressif Systems** in Boards Manager.
 2. Select **ESP32S3 Dev Module** and the port that appears when the board is connected with a USB data cable. Enable **USB CDC On Boot** when using the board’s native USB port. Use the default disabled setting with the USB-to-UART port.
 3. Upload [Serial_Sanity.ino](Serial_Sanity/Serial_Sanity.ino). Open **Serial Monitor** at **115200 baud** and press **EN** to restart the board if you missed the greeting. Expect `Hello from ESP32-S3` followed by a `tick` every 500 ms.
-4. Upload [ESP32_RGB_Lab.ino](ESP32_RGB_Lab.ino) and reopen Serial Monitor at 115200 baud. Send one command at a time. The sketch applies a new command at the next LED step. Send `?` to show the commands again.
+4. Upload [Lecture-1-Lab-1.ino](Lecture-1-Lab-1.ino) and reopen Serial Monitor at 115200 baud. Send one command at a time. The sketch applies a new command at the next LED step. Send `?` to show the commands again.
 
 The sketch uses the ESP32 core’s `neopixelWrite()` API from the exercise. Recent 3.x cores mark it deprecated in favor of `rgbLedWrite()` and still compile it. The Adafruit NeoPixel library is listed in the lab setup and is optional for this sketch.
 
