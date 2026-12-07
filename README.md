@@ -4,3 +4,4 @@ ESP32-S3 and FreeRTOS coursework and lab experiments.
 
 - [Lecture 1 Lab 1](Lecture-1-Lab-1/README.md)
 - [Lecture 2 Lab 1](Lecture-2-Lab-1/README.md)
+- [Lecture 3 Lab 1](Lecture-3-Lab-1/README.md)
